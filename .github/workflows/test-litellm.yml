@@ -4,8 +4,10 @@ on: push
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # ubuntu-latest is now Ubuntu 26.04, whose image lacks legacy time zone names such as US/Eastern (tzdata-legacy);
+    # use the Ubuntu 24.04 image that ubuntu-latest was at the code's date
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
 
     steps:
     - uses: actions/checkout@v4
@@ -25,7 +27,7 @@ jobs:
 
     - name: Install dependencies
       run: |
-        poetry install --with dev,proxy-dev --extras "proxy semantic-router"
+        poetry install --with dev,proxy-dev --extras proxy
         poetry run pip install "pytest-retry==1.6.3"
         poetry run pip install pytest-xdist
         poetry run pip install "google-genai==1.22.0"
@@ -35,5 +37,8 @@ jobs:
         python -m pip install -e .
         cd ..
     - name: Run tests
+      env:
+        # use the model cost map shipped with this commit, not today's live map (models since removed or changed)
+        LITELLM_LOCAL_MODEL_COST_MAP: 'True'
       run: |
         poetry run pytest tests/test_litellm -x -vv -n 4 
