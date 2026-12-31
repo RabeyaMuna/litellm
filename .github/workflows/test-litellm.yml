@@ -29,5 +29,8 @@ jobs:
         poetry run pip install pytest-xdist
 
     - name: Run tests
+      env:
+        # use the model cost map shipped with this commit, not today's live map (models since removed or changed)
+        LITELLM_LOCAL_MODEL_COST_MAP: 'True'
       run: |-
         poetry run pytest tests/litellm -x -vv -n 4 
